@@ -1,0 +1,8 @@
+{
+  "appId": "com.efekaankilic.irademasasi",
+  "appName": "İrade Masası",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
