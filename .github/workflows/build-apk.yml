@@ -1,0 +1,58 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Capacitor paketlerini kur
+        run: npm install --no-audit --no-fund
+
+      - name: Android projesini olustur ve esitle
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Kamera iznini ekle (AndroidManifest.xml)
+        run: |
+          python3 - <<'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          perm = '<uses-permission android:name="android.permission.CAMERA" />'
+          if "android.permission.CAMERA" not in text:
+              text = text.replace("</manifest>", f"    {perm}\n</manifest>")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(text)
+          PY
+
+      - name: Debug APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK dosyasini indirilebilir yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: irade-masasi-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
